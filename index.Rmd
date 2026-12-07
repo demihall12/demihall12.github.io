@@ -1,0 +1,43 @@
+---
+title: "Demi Hall"
+description: |
+  Welcome to the website. I hope you enjoy it!
+site: distill::distill_website
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+
+# Learn more about creating websites with Distill at:
+# https://rstudio.github.io/distill/website.html
+
+# Learn more about publishing to GitHub Pages at:
+# https://rstudio.github.io/distill/publish_website.html#github-pages
+
+```
+
+## Welcome
+
+Hi! My name is Demi. I am a student at Santa Barbara City College.
+I am interested in activities like hiking, walking, hot yoga, baking, and watching movies. 
+
+## A question I care about
+Something that matters to me is my religion, Greek Orhtodox christianity. This is something important to me because my life is very involved in traditions and pratcies in the Greek orthodox church like attending services, volenteering, Greek dancing, and Greek school. 
+
+
+## Something I have learned with data
+One skill from PSY 150 that I've learned is how to interpret correlations and understand the relationships between two variables.
+
+
+[See my work on GitHub](https://github.com/YOUR-USERNAME)
+
+```{r, echo=FALSE}
+
+hist(
+  mtcars$mpg,
+  main = "Miles per gallon in the mtcars data",
+  xlab = "Miles per gallon",
+  col = "#7FC8C2",
+  border = "white"
+)
+```
