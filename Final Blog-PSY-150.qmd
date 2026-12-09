@@ -1,0 +1,308 @@
+---
+title: "Exercise Frequency and Mood Change"
+subtitle: "Exercise & Mood"
+author: "Demi Hall"
+date: today
+format:
+  html:
+    theme: sketchy
+    code-fold: true
+    code-summary: "Show analysis code"
+    code-tools: false
+execute:
+  echo: false
+---
+
+```{r setup, echo=FALSE, warning=FALSE, message=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
+```
+
+
+### Introduction 
+
+
+My project explores the relationship between physical exercise and mood. The purpose of this research is to examine whether people who exercise more frequently report greater improvements in mood. Understanding this relationship is important because physical activity may be connected to emotional well-being and mental health.
+
+Research question: Is exercising more frequently associated with greater improvements in mood?
+
+My hypothesis is that participants who exercise more frequently will report greater mood improvements. I expect this relationship to be positive even when accounting for academic stress, social support, and sleep hours. 
+
+------------------------------------------------------------------------
+
+### Data and Participants
+The data used for this project came from a simulated dataset. The dataset was designed to reflect findings from research by Peluso and Andrade (2005), which looks at the relationship between physical activity and mental health, specifically exercise and mood. The dataset included 347 observations, and 39 variables. For my analysis, I focused on 6 variables related to exercise and mood. My outcome variable was mood change, and my main predictor was exercise frequency. I also added academic stress, social support, and hours of sleep as control variables. Age was included in my initial descriptive analysis. 
+
+The variables were measured in different ways. Mood change was recorded as a numerical score, while exercise frequency was measured on a scale from 0-7. Academic stress and social support were also measured using numerical scores ranging from 1-5. Sleep hours measured the number of hours slept. These control variables helped me look at the relationship between exercise frequency and mood while also considering other factors that could be related to emotional well-being. 
+
+### Background Research
+Strasser and Fuchs looked at the relationship between physical activity, diet, and mood and how it affects mental health. Their research looked at previous studies which found that exercise can have positive effects on emotional well-being and brain functioning. In their study, Strasser and Fuchs explain that physical activity is something that influences neurotransmitters like serotonin which is associated with improved mood and reduced depression symptoms. In this study it was also found that exercise can help manage stress and improve self-esteem. 
+
+
+Lane and LoveJoy (2001) looked at how exercise influences changes on mood. The study had 80 participants in which had attended aerobic dance classes and researchers measured the participants mood after a 60 min exercise class. By doing this they saw how exercise affected their mood and found that exercise was associated with better mood improvement. Their research showed that after exercising, participants anger was reduced, as well as confusion, tension and increase in energy.
+
+Peluso and Andrade (2005) examine the relationship between physical activity and mental health, focusing on exercise and mood. The research mentions how consistent physical activity can improve mood and help reduce symptoms of depression and anxiety. 
+
+```{r}
+
+library(tidyverse)
+library(janitor)
+library(gt)
+library(psych)
+library(sjPlot)
+library(corrplot)
+
+source("load_plot_functions.R")
+
+```
+
+
+```{r}
+
+project_data <- read_csv("https://garberadamc.github.io/TOPICS_F26/data/exercise_mood_F26.csv") 
+
+```
+```{r}
+ggplot(project_data, aes(x = exercise_frequency, y = mood_change)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Exercise Frequency and Mood Change",
+    x = "Exercise Frequency",
+    y = "Mood Change"
+  )
+```
+
+The scatter plot shows the relationship between exercise frequency and mood change with 347 participants. The blue line slopes upwards from left to right, which shows a positive relationship between the two variables. This means that participants who exercised more frequently tended to report greater improvements in mood. However, the graph shows a association, not proof that exercise causes mood to improve directly. 
+
+```{r}
+#| results: hide
+cor.test(project_data$exercise_frequency,
+         project_data$mood_change)
+```
+The Pearson correlation test examined the relationship between exercise frequency and mood change among 347 participants. The results showed a weak positive correlation (r=0.229, p < 0.001). This means that participants who exercised more frequently tended to report greater improvements in mood. The relationship was statistically significant, meaning the results give evidence of an association between exercise frequency and mood change. 
+
+```{r}
+my_data <- project_data %>%
+  select(
+    mood_change,
+    exercise_frequency,
+    age,
+    sleep_hours,
+    academic_stress,
+    social_support
+  )
+```
+```{r}
+describe(my_data)
+```
+I saw 6 different variables from the 347 participants. The average mood change was 5.67 which shows that the participants had a mostly positive mood change. The average exercise frequency was 3.04 and the average age of participants was 24 years old, which they got around 7 hours of sleep per night. Academic stress had an average score of 3.00, and social support had a score of 3.03. This helps show what the participants were like and how these different factors help relate to changes in mood. 
+
+
+```{r}
+
+hist_plot(
+  data = my_data,
+  binwidth = 5,
+  x_var = mood_change,
+  x_label = "Mood Change",
+  fill = "yellow", color = "purple",
+  mean_line = TRUE, median_line = TRUE,
+  skew_value = TRUE, kurtosis_value = TRUE,
+  title = "Distribution of Mood Change"
+)
+#tabyl(project_data$age)
+```
+The histogram shows how people's mood changed after exercise. Most participants had a positive mood change, with an average mood change of 5.7 and the median being 6. The graph is mostly in the middle which shows that many people experienced improvement in their mood. the mood changes also vary, with some participants reporting negative changes and others reporting large positive changes. 
+
+```{r}
+
+hist_plot(
+  data = my_data,
+  binwidth = 1,
+  x_var = exercise_frequency,
+  x_label = "Exercise Frequency",
+  fill = "blue", color = "red",
+  mean_line = TRUE, median_line = TRUE,
+  skew_value = TRUE, kurtosis_value = TRUE,
+  title = "Distribution of Exercise Frequency"
+)
+
+```
+This histogram shows how frequently participants exercised. The average exercise frequency was 3, and the median was also 3. Most participants had an exercise frequency between 1 and 4, with the highest number of participants reporting values of 2 and 3. Overall, this suggests that most participants exercised at a moderate frequency.
+
+```{r}
+
+hist_plot(
+  data = my_data,
+  binwidth = 2,
+  x_var = age,
+  x_label = "Age",
+  fill = "lightblue", color = "lightpink",
+  mean_line = TRUE, median_line = TRUE,
+  skew_value = TRUE, kurtosis_value = TRUE,
+  title = "Distribution of Age"
+)
+```
+This histogram shows the ages of the participants in the study. The average age was 23.9 and the median was 24. Most of the participants were ages 20-26, with the highest number around 22-24. The graph shows that most of the participants were in their early to mid 20s. 
+
+```{r}
+hist_plot(
+  data = my_data,
+  binwidth = 1,
+  x_var = sleep_hours,
+  x_label = "Sleep Hours",
+  fill = "yellow", color = "purple",
+  mean_line = TRUE, median_line = TRUE,
+  skew_value = TRUE, kurtosis_value = TRUE,
+  title = "Distribution of Sleep Hours"
+)
+```
+This histogram graph shows how many hours of sleep the participants get. The average was 7.1 hours, and the median was 7 hours. Most participants slept between 6 and 8 hours per night, and the distribution is fairly balanced around the average. 
+
+```{r}
+hist_plot(
+  data = my_data,
+  binwidth = 0.5,
+  x_var = academic_stress,
+  x_label = "Academic Stress",
+  fill = "red2", color = "pink1",
+  mean_line = TRUE, median_line = TRUE,
+  skew_value = TRUE, kurtosis_value = TRUE,
+  title = "Distribution of Academic Stress"
+)
+```
+This histogram shows how academic stress scores are for the participants. Most people had a score of 3, the average and median. The graph is showing that most people had a moderate level of academic stress and less people had lower or very high stress scores. 
+
+```{r}
+hist_plot(
+  data = my_data,
+  binwidth = 0.5,
+  x_var = social_support,
+  x_label = "Social Support",
+  fill = "lightblue", color = "purple",
+  mean_line = TRUE, median_line = TRUE,
+  skew_value = TRUE, kurtosis_value = TRUE,
+  title = "Distribution of Social Support"
+)
+```
+Most people had a social support score around 3. The average and median were both 3, and most participants’ scores were clustered between 2.5 and 3.5 with fewer participants reporting very low or very high social support. 
+
+------------------------------------------------------------------------
+
+
+### Relationship Between Exercise Frequency and Mood Change
+```{r}
+scatter_plot(
+  data = my_data,
+  x_var = exercise_frequency,
+  x_label = "Exercise Frequency",
+  y_var = mood_change,
+  y_label = "Mood Change",
+  point_color = "pink1",
+  corr_line = TRUE,
+  title = "Is Exercise Frequency Associated With Mood Change?"
+)
+```
+The correlation is 0.23 which means there is a weak positive relationship. People who exercise more often tend to report more positive mood changes but the relationship is not strong. The relationship is statistically significant ( p < 0.001), meaning the association is unlikely to be due to random chance. 
+
+------------------------------------------------------------------------
+
+```{r}
+
+corr_vars <- my_data %>%
+  select(
+    mood_change,
+    exercise_frequency,
+    age,
+    sleep_hours,
+    academic_stress,
+    social_support
+  )
+
+sjPlot::tab_corr(
+  corr_vars,
+  triangle = "lower",
+  digits = 2,
+  p.numeric = TRUE,
+  fade.ns = FALSE
+)
+```
+
+The correlation table shows how the 6 variables are related to each other. Exercise frequency had a weak positive relationship with mood change with r = .23 and p<.001. This means that people who exercised more often tended to report better mood changes. Academic stress score had a weak negative relationship with mood change. (r = -.14) and (p = .01). Social support had a weak positive relationship(r = .15) and ( p < .001). 
+
+------------------------------------------------------------------------
+
+### Participant Gender Distribution 
+Out of 347 participants, 157 (45.2%) were male, 176 (50.7%) were female, 14 (4.0%) were nonbinary/self-described. 
+
+### Hypothesize & Analyze Approach
+My hypothesis was that participants who exercised more frequently would report greater improvements in mood. I tested my hypothesis by using a linear regression model because my outcome variable, mood change, was measured numerically. Exercise frequency was my main predictor, and academic stress, social support, and hours of sleep were added as my control variables. This allowed me to examine the relationship between exercise frequency and mood change while accounting for the other factors. 
+```{r}
+# Assignment 3: Regression Models
+
+# Model 1: Exercise frequency only
+model1 <- lm(mood_change ~ exercise_frequency,
+             data = my_data)
+
+# Model 2: Add academic stress
+model2 <- lm(mood_change ~ exercise_frequency +
+               academic_stress,
+             data = my_data)
+
+# Model 3: Add social support
+model3 <- lm(mood_change ~ exercise_frequency +
+               academic_stress +
+               social_support,
+             data = my_data)
+
+# Model 4: Add sleep hours
+model4 <- lm(mood_change ~ exercise_frequency +
+               academic_stress +
+               social_support +
+               sleep_hours,
+             data = my_data)
+
+# Create final regression results table
+sjPlot::tab_model(
+  model4,
+  show.se = TRUE,
+  show.ci = FALSE,
+  show.r2 = TRUE
+)
+```
+
+```{r}
+# Assignment 3: Regression Diagnostics
+
+# Check model assumptions
+par(mfrow = c(2, 2))
+plot(model4)
+
+# Reset plots
+par(mfrow = c(1, 1))
+```
+## Regression Diagnostics
+I also examined the regression diagnostic plots to check whether the model met its assumptions. The residuals vs fitted values plot showed that the residuals were generally scattered around 0, without a strong pattern. The Q-Q plot followed the reference line fairly closely, although there were some small differences at the ends. The scale-location plot showed some variation in the spread of residuals, and the residuals vs leverage plot did not show an obvious major influence from any single participant. Overall, the diagnostic plots suggested that the model assumptions were reasonably met, even if there may be some small deviations. 
+
+
+## Main Results
+The regression analysis helped me understand whether exercise frequency was related to mood change after taking other factors into account. In my final model I included exercise frequency, academic stress, social support, and sleep hours. The results showed that exercise frequency had a significant positive relationship with mood change. Specifically, for every one-unit increase in exercise frequency, mood change increased by 1.49 points, while the other variables were held constant. This relationship was statistically significant (p = .001).
+Academic stress also had a significant negative relationship with mood change. A one-unit increase in academic stress was associated with 1.95 point decrease in mood change (p = .042). Social support had a significant positive relationship with mood change, with a one unit increase associated with a 2.04 increase (p = .033). However, sleep hours did not have a statistically significant relationship with mood change in this model (p = .983). 
+Overall, the final model explained about 7.5% of the differences in mood change among the participants. This means that even if exercise frequency, academic stress, and social support were related to mood change, there's other factors that may also help explain differences in people's moods. These findings support my hypothesis that people who exercise more frequently tend to report better mood changes. However, the results show an association and do not prove that exercise directly causes mood improvements. 
+
+## Interpretation, Implications, and Limitations
+The results of this study suggest that exercise frequency is related to mood improvement. Participants who exercise more tended to report more positive mood changes, even after accounting for academic stress, social support, and sleep. This suggests that physical activity could be one factor that's related to emotional well being. Academic stress was associated with less positive mood changes, while social support was associated with more positive mood changes. This discovery shows that mood could be influenced by many different factors, not only exercise. 
+There are also some limitations to this study, first being that the data included 347 participants which could mean the results aren't representing everyone. The study also examined relationships between variables, which means it cannot prove that exercising directly causes mood change. Other factors that weren't added in the model could also influence mood change and results. The model explained only about 7.5% of the variation in mood change, which means most of the difference in participants' moods was not explained by the variables in this analysis. 
+Future research could look at other factors that could influence mood like physical and mental health, or data of participants' employment status. 
+
+## Conclusion
+Overall, this study discovered a positive relationship between exercise frequency and mood change. The results supported my hypothesis that participants who exercised more tended to report more positive mood changes. Academic stress and social support were also related to mood change, showing that emotional well-being can be connected to other different factors. Although the study had limitations and cannot prove that exercise causes better moods, it helped me understand the relationship between physical activity and emotional well-being. 
+
+
+## References
+
+Lane, A. M., & Lovejoy, D. J. (2001). The effects of exercise on mood changes: The moderating effect of depressed mood. *The Journal of Sports Medicine and Physical Fitness, 41*(4), 539–545.
+
+Peluso, M. A. M., & Andrade, L. H. S. G. de. (2005). Physical activity and mental health: The association between exercise and mood. *Clinics, 60*(1), 61–70. https://doi.org/10.1590/S1807-59322005000100012
+
+Strasser, B., & Fuchs, D. (2015). Role of physical activity and diet on mood, behavior, and cognition. *Neurology, Psychiatry and Brain Research, 21*(3), 118–126. https://doi.org/10.1016/j.npbr.2015.07.002
